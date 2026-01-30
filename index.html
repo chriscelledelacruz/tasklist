@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager Tasks | Ford</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ford-blue: #003478;
+      --ford-blue-light: #0a4a9c;
+      --ford-blue-dark: #002355;
+      --urgency-high: #dc2626;
+      --urgency-high-bg: #fef2f2;
+      --urgency-medium: #f59e0b;
+      --urgency-medium-bg: #fffbeb;
+      --urgency-low: #64748b;
+      --urgency-low-bg: #f8fafc;
+      --white: #ffffff;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Header */
+    .widget-header {
+      background: linear-gradient(135deg, var(--ford-blue) 0%, var(--ford-blue-dark) 100%);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .task-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--white);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      padding: 16px 24px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--gray-200);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ford-blue) 0%, var(--ford-blue-light) 100%);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .task-item:hover {
+      background: var(--gray-50);
+    }
+
+    .task-item.completed {
+      background: var(--gray-50);
+      opacity: 0.7;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--gray-400);
+    }
+
+    .task-item.urgency-high {
+      border-left-color: var(--urgency-high);
+    }
+
+    .task-item.urgency-medium {
+      border-left-color: var(--urgency-medium);
+    }
+
+    .task-item.urgency-low {
+      border-left-color: var(--urgency-low);
+    }
+
+    /* Checkbox */
+    .checkbox-wrapper {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gray-300);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      background: var(--white);
+    }
+
+    .checkbox:hover {
+      border-color: var(--ford-blue);
+    }
+
+    .checkbox.checked {
+      background: var(--ford-blue);
+      border-color: var(--ford-blue);
+    }
+
+    .checkbox svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--white);
+      stroke-width: 3;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s ease;
+    }
+
+    .checkbox.checked svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Task Content */
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-800);
+      line-height: 1.4;
+      margin-bottom: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .due-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .due-badge.urgency-high {
+      background: var(--urgency-high-bg);
+      color: var(--urgency-high);
+    }
+
+    .due-badge.urgency-medium {
+      background: var(--urgency-medium-bg);
+      color: var(--urgency-medium);
+    }
+
+    .due-badge.urgency-low {
+      background: var(--urgency-low-bg);
+      color: var(--urgency-low);
+    }
+
+    .due-badge svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* Edit Button */
+    .task-actions {
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .task-item:hover .task-actions {
+      opacity: 1;
+    }
+
+    .edit-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      color: var(--gray-400);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .edit-btn:hover {
+      background: var(--gray-200);
+      color: var(--gray-600);
+    }
+
+    .edit-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Edit Mode */
+    .edit-container {
+      flex: 1;
+    }
+
+    .edit-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--ford-blue);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--gray-800);
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .edit-date-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .edit-date-row label {
+      font-size: 13px;
+      color: var(--gray-600);
+      font-weight: 500;
+    }
+
+    .edit-date {
+      padding: 8px 12px;
+      border: 2px solid var(--gray-300);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--gray-800);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .edit-date:focus {
+      border-color: var(--ford-blue);
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--ford-blue);
+      color: var(--white);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--ford-blue-light);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--gray-600);
+      border: 1px solid var(--gray-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-100);
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      color: var(--gray-300);
+      margin-bottom: 16px;
+    }
+
+    .empty-state p {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    /* Scrollbar */
+    .task-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .task-list::-webkit-scrollbar-track {
+      background: var(--gray-100);
+    }
+
+    .task-list::-webkit-scrollbar-thumb {
+      background: var(--gray-300);
+      border-radius: 3px;
+    }
+
+    .task-list::-webkit-scrollbar-thumb:hover {
+      background: var(--gray-400);
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <!-- Header -->
+    <div class="widget-header">
+      <h2 class="header-title">My Tasks</h2>
+      <span class="task-count" id="taskCount">4 tasks</span>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container">
+      <div class="progress-text">
+        <span>Progress</span>
+        <span id="progressPercent">0% complete</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <ul class="task-list" id="taskList"></ul>
+  </div>
+
+  <script>
+    // Task Data
+    let tasks = [
+      {
+        id: 1,
+        title: "Complete mandatory 'Cybersecurity & Data Privacy' learning module",
+        dueDate: 'Feb 3',
+        rawDate: '2025-02-03',
+        urgency: 'high',
+        completed: false,
+        isEditing: false
+      },
+      {
+        id: 2,
+        title: "Submit Concur expense report for last week's team offsite",
+        dueDate: 'Feb 4',
+        rawDate: '2025-02-04',
+        urgency: 'medium',
+        completed: false,
+        isEditing: false
+      },
+      {
+        id: 3,
+        title: "Draft self-reflection for Q3 'Check-In' with director",
+        dueDate: 'Feb 7',
+        rawDate: '2025-02-07',
+        urgency: 'low',
+        completed: false,
+        isEditing: false
+      },
+      {
+        id: 4,
+        title: 'Reserve desk space for Tuesday/Wednesday (Hybrid schedule)',
+        dueDate: 'Feb 3',
+        rawDate: '2025-02-03',
+        urgency: 'high',
+        completed: false,
+        isEditing: false
+      }
+    ];
+
+    // DOM Elements
+    const taskList = document.getElementById('taskList');
+    const taskCount = document.getElementById('taskCount');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressFill = document.getElementById('progressFill');
+
+    // Render Tasks
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      // Sort: incomplete first, then by urgency
+      const urgencyOrder = { high: 0, medium: 1, low: 2 };
+      const sortedTasks = [...tasks].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return urgencyOrder[a.urgency] - urgencyOrder[b.urgency];
+      });
+
+      sortedTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `task-item urgency-${task.urgency}${task.completed ? ' completed' : ''}`;
+        li.dataset.id = task.id;
+
+        if (task.isEditing) {
+          li.innerHTML = `
+            <div class="checkbox-wrapper">
+              <div class="checkbox ${task.completed ? 'checked' : ''}" onclick="toggleComplete(${task.id})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="edit-container">
+              <input type="text" class="edit-input" id="editInput-${task.id}" value="${task.title}" placeholder="Task title" onkeydown="handleEditKeydown(event, ${task.id})">
+              <div class="edit-date-row">
+                <label for="editDate-${task.id}">Due date:</label>
+                <input type="date" class="edit-date" id="editDate-${task.id}" value="${task.rawDate || ''}">
+              </div>
+              <div class="edit-actions">
+                <button class="btn btn-primary" onclick="saveEdit(${task.id})">Save</button>
+                <button class="btn btn-secondary" onclick="cancelEdit(${task.id})">Cancel</button>
+              </div>
+            </div>
+          `;
+        } else {
+          li.innerHTML = `
+            <div class="checkbox-wrapper">
+              <div class="checkbox ${task.completed ? 'checked' : ''}" onclick="toggleComplete(${task.id})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="task-content">
+              <p class="task-title">${task.title}</p>
+              <div class="task-meta">
+                <span class="due-badge urgency-${task.urgency}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  ${task.dueDate}
+                </span>
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="edit-btn" onclick="startEdit(${task.id})" title="Edit task">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+            </div>
+          `;
+        }
+
+        taskList.appendChild(li);
+      });
+
+      // Focus edit input if in edit mode
+      const editingTask = tasks.find(t => t.isEditing);
+      if (editingTask) {
+        const input = document.getElementById(`editInput-${editingTask.id}`);
+        if (input) {
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+      }
+
+      updateProgress();
+    }
+
+    // Update Progress
+    function updateProgress() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const remaining = total - completed;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      taskCount.textContent = `${remaining} task${remaining !== 1 ? 's' : ''} left`;
+      progressPercent.textContent = `${percent}% complete`;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    // Toggle Complete
+    function toggleComplete(id) {
+      tasks = tasks.map(task => 
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      renderTasks();
+    }
+
+    // Start Edit
+    function startEdit(id) {
+      tasks = tasks.map(task => 
+        task.id === id ? { ...task, isEditing: true } : { ...task, isEditing: false }
+      );
+      renderTasks();
+    }
+
+    // Save Edit
+    function saveEdit(id) {
+      const input = document.getElementById(`editInput-${id}`);
+      const dateInput = document.getElementById(`editDate-${id}`);
+      const newTitle = input.value.trim();
+      const newRawDate = dateInput.value;
+      
+      if (newTitle) {
+        // Calculate new urgency based on date
+        const newUrgency = calculateUrgency(newRawDate);
+        const newDueDate = formatDate(newRawDate);
+        
+        tasks = tasks.map(task => 
+          task.id === id ? { 
+            ...task, 
+            title: newTitle, 
+            rawDate: newRawDate,
+            dueDate: newDueDate,
+            urgency: newUrgency,
+            isEditing: false 
+          } : task
+        );
+      } else {
+        cancelEdit(id);
+        return;
+      }
+      renderTasks();
+    }
+
+    // Calculate urgency based on date
+    function calculateUrgency(rawDate) {
+      if (!rawDate) return 'low';
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dueDate = new Date(rawDate + 'T00:00:00');
+      const diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+      
+      if (diffDays <= 1) return 'high';
+      if (diffDays <= 3) return 'medium';
+      return 'low';
+    }
+
+    // Format date for display
+    function formatDate(rawDate) {
+      if (!rawDate) return '';
+      const date = new Date(rawDate + 'T00:00:00');
+      const options = { month: 'short', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    // Cancel Edit
+    function cancelEdit(id) {
+      tasks = tasks.map(task => 
+        task.id === id ? { ...task, isEditing: false } : task
+      );
+      renderTasks();
+    }
+
+    // Handle Edit Keydown
+    function handleEditKeydown(event, id) {
+      if (event.key === 'Enter') {
+        saveEdit(id);
+      } else if (event.key === 'Escape') {
+        cancelEdit(id);
+      }
+    }
+
+    // Initial Render
+    renderTasks();
+  </script>
+</body>
+</html>
